@@ -233,6 +233,26 @@
     }
     .feature p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }
 
+    /* logo strip */
+    .logo-strip {
+      padding: 28px 0 6px;
+      display: flex; align-items: center; gap: 18px 28px; flex-wrap: wrap;
+    }
+    .logo-strip-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #8a847d;
+      margin-right: 6px;
+    }
+    .logo-chip {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 14px; font-weight: 500; color: #4a4641; text-decoration: none;
+    }
+    .logo-chip img { width: 26px; height: 26px; display: block; }
+    .logo-chip:hover { color: var(--ink); }
+    .logo-dot { color: #d6cec2; font-size: 18px; line-height: 1; user-select: none; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark img { width: 22px; height: 22px; display: block; }
+
     /* footer */
     footer {
       padding: 36px 0 48px;
@@ -260,7 +280,7 @@
 <body>
   <div class="wrap">
     <nav class="nav">
-      <a class="brand" href="./">firebase<span>-</span>saga</a>
+      <a class="brand brand-mark" href="./"><img src="https://cdn.simpleicons.org/firebase/DD2C00" alt="" width="22" height="22"><span>firebase<span style="color:var(--accent)">-</span>saga</span></a>
       <div class="nav-links">
         <a class="hide-sm" href="#usage">Usage</a>
         <a class="hide-sm" href="#api">API</a>
@@ -288,6 +308,23 @@
         <button class="copy-btn" id="copy" aria-label="Copy install command" title="Copy">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         </button>
+      </div>
+      <div class="logo-strip" aria-label="Built for">
+        <span class="logo-strip-label">Works with</span>
+        <a class="logo-chip" href="https://firebase.google.com/" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/firebase/DD2C00" alt="" width="26" height="26" loading="lazy">
+          <span>Firebase</span>
+        </a>
+        <span class="logo-dot" aria-hidden="true">·</span>
+        <a class="logo-chip" href="https://redux-saga.js.org/" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/reduxsaga/999999" alt="" width="26" height="26" loading="lazy">
+          <span>Redux-Saga</span>
+        </a>
+        <span class="logo-dot" aria-hidden="true">·</span>
+        <a class="logo-chip" href="https://redux-toolkit.js.org/" target="_blank" rel="noopener">
+          <img src="https://cdn.simpleicons.org/redux/764ABC" alt="" width="26" height="26" loading="lazy">
+          <span>Redux</span>
+        </a>
       </div>
     </header>
 

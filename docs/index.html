@@ -34,6 +34,8 @@
     }
     .brand { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: 15px; color: var(--ink); text-decoration: none; }
     .brand span { color: var(--accent); }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark img { width: 22px; height: 22px; display: block; }
     .nav-links { display: flex; gap: 22px; align-items: center; }
     .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
     .nav-links a:hover, .nav-links a.active { color: var(--ink); }
@@ -105,7 +107,7 @@
 <body>
   <div class="wrap">
     <nav class="nav">
-      <a class="brand" href="../">firebase<span>-</span>saga</a>
+      <a class="brand brand-mark" href="../"><img src="https://cdn.simpleicons.org/firebase/DD2C00" alt="" width="22" height="22"><span>firebase<span style="color:var(--accent)">-</span>saga</span></a>
       <div class="nav-links">
         <a class="active" href="./">Docs</a>
         <a href="https://www.npmjs.com/package/firebase-saga">npm</a>
