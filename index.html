@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>firebase-saga</title>
+  <meta name="description" content="Connect redux-saga to Firebase Realtime Database with small, composable effect helpers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbf8f2;
+      --ink: #1c1a17;
+      --muted: #5f5a54;
+      --line: #e4ddd2;
+      --paper: #fffdf9;
+      --accent: #d45a2a;
+      --accent-soft: #f6e6de;
+      --code-bg: #1f1d1a;
+      --code-ink: #f3eee7;
+      --radius: 10px;
+      --max: 980px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 900px 500px at 85% -10%, #f3dccf 0%, transparent 70%),
+        radial-gradient(ellipse 600px 400px at -5% 20%, #efe8d8 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+
+    /* nav */
+    .nav {
+      padding: 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 14px;
+    }
+    .brand {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links .gh {
+      display: inline-flex; align-items: center; gap: 7px;
+      color: var(--ink); padding: 7px 14px;
+      border: 1px solid var(--line); border-radius: 6px;
+      background: rgba(255,253,249,0.7);
+      transition: border-color .15s;
+    }
+    .nav-links .gh:hover { border-color: #c9bfb0; }
+    .gh svg { width: 16px; height: 16px; fill: currentColor; }
+
+    /* hero */
+    .hero { padding: 52px 0 40px; max-width: 760px; }
+    .eyebrow {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin: 0 0 18px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .eyebrow::before {
+      content: ""; width: 28px; height: 1px; background: var(--accent);
+    }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(40px, 7vw, 74px);
+      line-height: 1.06;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin: 0 0 22px;
+      text-wrap: balance;
+    }
+    h1 em { font-style: italic; color: #6a4a3a; }
+    .lede {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 0 30px;
+      line-height: 1.75;
+    }
+    .lede code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.88em;
+      background: #efe8df;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: var(--ink);
+    }
+    .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 22px;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: inherit;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform .1s, box-shadow .15s;
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--ink); color: #fbf8f2; }
+    .btn-primary:hover { box-shadow: 0 4px 14px rgba(28,26,23,0.15); }
+    .btn-ghost { border-color: var(--line); color: var(--ink); background: rgba(255,253,249,0.6); }
+    .install-pill {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 16px 12px 18px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 14px;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(28,26,23,0.04);
+    }
+    .install-pill .prompt { color: var(--accent); user-select: none; }
+    .copy-btn {
+      background: none; border: 0; padding: 4px; cursor: pointer;
+      color: #8a847d; display: inline-flex; border-radius: 4px;
+    }
+    .copy-btn:hover { color: var(--ink); background: #f0eae1; }
+    .copy-btn svg { width: 16px; height: 16px; }
+
+    /* sections */
+    section { padding: 44px 0; }
+    .section-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+    h2 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 400;
+      margin: 0 0 14px;
+      letter-spacing: -0.01em;
+    }
+    .section-note { color: var(--muted); margin: 0 0 24px; max-width: 640px; }
+
+    /* code */
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 24px 26px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 13.5px;
+      line-height: 1.75;
+      margin: 0;
+      border: 1px solid #2f2c28;
+      box-shadow: 0 8px 24px rgba(28,26,23,0.08);
+    }
+    code { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .kw { color: #f0b48a; }
+    .fn { color: #b9d7f5; }
+    .str { color: #c9e3a0; }
+    .cm { color: #8a8680; font-style: italic; }
+
+    /* api grid */
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .api-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 20px 18px;
+    }
+    .api-card .sig {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 13px;
+      color: var(--accent);
+      margin: 0 0 8px;
+      word-break: break-word;
+    }
+    .api-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px 32px;
+      padding: 10px 0 10px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      margin: 10px 0 0;
+    }
+    .feature h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+    .feature p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+    /* footer */
+    footer {
+      padding: 36px 0 48px;
+      margin-top: 28px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (max-width: 720px) {
+      .features { grid-template-columns: 1fr; gap: 22px; }
+      .nav-links .hide-sm { display: none; }
+      .hero { padding-top: 28px; }
+      pre { padding: 18px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="./">firebase<span>-</span>saga</a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#usage">Usage</a>
+        <a class="hide-sm" href="#api">API</a>
+        <a class="hide-sm" href="https://www.npmjs.com/package/firebase-saga">npm</a>
+        <a class="gh" href="https://github.com/szaranger/firebase-saga">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <p class="eyebrow">redux-saga + Firebase Realtime Database</p>
+      <h1>Firebase effects, <em>the saga way.</em></h1>
+      <p class="lede">
+        <code>firebase-saga</code> is a small set of helpers for reading, writing, and subscribing to Firebase Realtime Database from redux-saga &mdash; using plain <code>call</code> and <code>fork</code>, just like the rest of your sagas.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#usage">Get started</a>
+        <a class="btn btn-ghost" href="https://github.com/szaranger/firebase-saga#readme">Read the docs</a>
+      </div>
+      <div class="install-pill">
+        <span><span class="prompt">$</span> npm install firebase-saga</span>
+        <button class="copy-btn" id="copy" aria-label="Copy install command" title="Copy">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="features">
+      <div class="feature">
+        <h3>Familiar saga primitives</h3>
+        <p>Every operation is a generator you <code>yield call()</code> or <code>fork()</code>. No new mental model.</p>
+      </div>
+      <div class="feature">
+        <h3>Realtime sync</h3>
+        <p>Subscribe to child/value events and dispatch actions as data changes, with query constraints built in.</p>
+      </div>
+      <div class="feature">
+        <h3>Modular Firebase SDK</h3>
+        <p>Built for Firebase v9+ modular SDK and redux-saga v1, with TypeScript types included.</p>
+      </div>
+    </div>
+
+    <section id="usage">
+      <p class="section-label">Usage</p>
+      <h2>Reads and writes, as effects.</h2>
+      <p class="section-note">Fetch data, create records, and wire it into your watchers like any other saga.</p>
+      <pre><span class="kw">import</span> { all, call, fork, put, takeEvery } <span class="kw">from</span> <span class="str">'redux-saga/effects'</span>;
+<span class="kw">import</span> { getAll, get, create } <span class="kw">from</span> <span class="str">'firebase-saga'</span>;
+
+<span class="kw">function</span>* <span class="fn">fetchPosts</span>() {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> posts = <span class="kw">yield</span> <span class="fn">call</span>(getAll, <span class="str">'posts'</span>);
+    <span class="kw">yield</span> <span class="fn">put</span>(actions.<span class="fn">postsReceived</span>(posts));
+  } <span class="kw">catch</span> (error) {
+    <span class="kw">yield</span> <span class="fn">put</span>(actions.<span class="fn">fetchPostsFailed</span>(error));
+  }
+}
+
+<span class="kw">function</span>* <span class="fn">createPost</span>() {
+  <span class="kw">const</span> formData = <span class="kw">yield</span> <span class="fn">select</span>(getFormData);
+  <span class="kw">yield</span> <span class="fn">call</span>(create, <span class="str">'posts'</span>, () =&gt; ({
+    [<span class="str">`posts/</span>${formData.id}<span class="str">`</span>]: {
+      title: formData.title,
+      body: formData.body
+    }
+  }));
+}
+
+<span class="kw">export default function</span>* <span class="fn">root</span>() {
+  <span class="kw">yield</span> <span class="fn">all</span>([<span class="fn">fork</span>(watchFetchPosts), <span class="fn">fork</span>(watchFetchPost)]);
+}</pre>
+    </section>
+    <section id="sync" style="padding-top: 10px;">
+      <p class="section-label">Realtime</p>
+      <h2>Stay in sync.</h2>
+      <p class="section-note">Fork <code>sync</code> to listen for Firebase events and map them to actions. Pass a number for <code>limitToLast</code>, or a query object for finer control.</p>
+      <pre><span class="kw">import</span> { fork } <span class="kw">from</span> <span class="str">'redux-saga/effects'</span>;
+<span class="kw">import</span> { sync, CHILD_ADDED, CHILD_REMOVED } <span class="kw">from</span> <span class="str">'firebase-saga'</span>;
+
+<span class="kw">function</span>* <span class="fn">syncPosts</span>() {
+  <span class="kw">yield</span> <span class="fn">fork</span>(sync, <span class="str">'posts'</span>, {
+    [CHILD_ADDED]:   actions.syncPostAdded,
+    [CHILD_REMOVED]: actions.syncPostRemoved
+  }, { orderByChild: <span class="str">'timestamp'</span>, limitToLast: 20 });
+}</pre>
+    </section>
+
+    <section id="api">
+      <p class="section-label">API</p>
+      <h2>Small surface area.</h2>
+      <p class="section-note">A handful of helpers covering the common read/write/sync cases.</p>
+      <div class="api-grid">
+        <div class="api-card">
+          <p class="sig">get(path, key)</p>
+          <p>Fetches a single record by key.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">getAll(path)</p>
+          <p>Fetches the entire snapshot at a path.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">create(path, fn)</p>
+          <p>Generates a key and writes the payload returned by <code>fn</code>.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">push(path, fn, getKey?)</p>
+          <p>Pushes a value to a generated key; optionally returns the key.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">update(path, key, payload)</p>
+          <p>Updates an existing record. <code>payload</code> can be a value or a function.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">updateAll(path, payload)</p>
+          <p>Bulk-updates multiple locations in one go.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">remove(path, key)</p>
+          <p>Deletes a record at the given path/key.</p>
+        </div>
+        <div class="api-card">
+          <p class="sig">sync(path, map, limitOrQuery?)</p>
+          <p>Listens for <code>child_added</code>, <code>child_removed</code>, <code>child_changed</code>, <code>child_moved</code>, and <code>value</code> events.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT &copy; Sean Amarasinghe</span>
+      <div class="foot-links">
+        <a href="https://github.com/szaranger/firebase-saga">GitHub</a>
+        <a href="https://www.npmjs.com/package/firebase-saga">npm</a>
+        <a href="https://github.com/szaranger/firebase-saga/blob/main/CHANGELOG.md">Changelog</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.getElementById('copy').addEventListener('click', async function () {
+      try {
+        await navigator.clipboard.writeText('npm install firebase-saga');
+        this.title = 'Copied!';
+        setTimeout(() => { this.title = 'Copy'; }, 1200);
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
