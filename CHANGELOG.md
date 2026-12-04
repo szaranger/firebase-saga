@@ -1,3 +1,15 @@
+1.4.0 / 2026-12-05
+==================
+
+* Published the library as ESM from `src/index.js` with TypeScript types. The Babel 6 and Webpack 1 build is gone.
+* `sync` accepts query constraints (`orderByChild`, `orderByKey`, `orderByValue`, `equalTo`, `startAt`, `endAt`, `limitToFirst`, `limitToLast`) and fails the saga when Firebase cancels the listener.
+* A number passed as the third argument to `sync` still means `limitToLast`.
+
+1.3.0 / 2026-12-05
+==================
+
+* Updated the library for the modular Firebase SDK (`firebase` >= 9) and redux-saga 1. Writes now use promises, and `sync` subscribes with `onChildAdded` / `onValue` and related listeners.
+
 1.2.0 / 2017-04-02
 ==================
 

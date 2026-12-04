@@ -1,5 +1,28 @@
 import { eventChannel } from 'redux-saga';
-import { put, fork, call, take } from 'redux-saga/effects';
+import { call, fork, put, take } from 'redux-saga/effects';
+import {
+    endAt,
+    equalTo,
+    getDatabase,
+    limitToFirst,
+    limitToLast,
+    onChildAdded,
+    onChildChanged,
+    onChildMoved,
+    onChildRemoved,
+    onValue,
+    orderByChild,
+    orderByKey,
+    orderByValue,
+    push as pushRef,
+    get as getSnapshot,
+    query,
+    ref,
+    remove as removeRef,
+    set as setRef,
+    startAt,
+    update as updateRef
+} from 'firebase/database';
 
 export const CHILD_ADDED = 'child_added';
 export const CHILD_REMOVED = 'child_removed';
@@ -9,20 +32,56 @@ export const VALUE = 'value';
 
 const EVENT_TYPES = [CHILD_ADDED, CHILD_REMOVED, CHILD_CHANGED, CHILD_MOVED, VALUE];
 
-const newOpts = (name = 'data') => {
-    const opts = {};
-    const chan = eventChannel(emit => {
-        opts.handler = obj => {
-            emit({ [name]: obj });
-        };
-        return () => {};
-    });
-
-    chan.handler = opts.handler;
-    return chan;
+const LISTENERS = {
+    [CHILD_ADDED]: onChildAdded,
+    [CHILD_REMOVED]: onChildRemoved,
+    [CHILD_CHANGED]: onChildChanged,
+    [CHILD_MOVED]: onChildMoved,
+    [VALUE]: onValue
 };
 
-export const newKey = (path) => firebase.database().ref().child(path).push().key;
+const dbRef = (path) => ref(getDatabase(), path);
+
+const queryConstraints = (limitOrQuery) => {
+    if (limitOrQuery == null) {
+        return [];
+    }
+
+    if (typeof limitOrQuery === 'number') {
+        return [limitToLast(limitOrQuery)];
+    }
+
+    const constraints = [];
+
+    if (limitOrQuery.orderByChild) {
+        constraints.push(orderByChild(limitOrQuery.orderByChild));
+    }
+    if (limitOrQuery.orderByKey) {
+        constraints.push(orderByKey());
+    }
+    if (limitOrQuery.orderByValue) {
+        constraints.push(orderByValue());
+    }
+    if (limitOrQuery.equalTo !== undefined) {
+        constraints.push(equalTo(limitOrQuery.equalTo));
+    }
+    if (limitOrQuery.startAt !== undefined) {
+        constraints.push(startAt(limitOrQuery.startAt));
+    }
+    if (limitOrQuery.endAt !== undefined) {
+        constraints.push(endAt(limitOrQuery.endAt));
+    }
+    if (typeof limitOrQuery.limitToFirst === 'number') {
+        constraints.push(limitToFirst(limitOrQuery.limitToFirst));
+    }
+    if (typeof limitOrQuery.limitToLast === 'number') {
+        constraints.push(limitToLast(limitOrQuery.limitToLast));
+    }
+
+    return constraints;
+};
+
+export const newKey = (path) => pushRef(dbRef(path)).key;
 
 /**
  * Fetches a record specified by the key from the database
@@ -35,10 +94,9 @@ export const newKey = (path) => firebase.database().ref().child(path).push().key
  * const posts = yield call(get, 'posts', '1234');
  */
 export function* get(path, key) {
-    const ref = firebase.database().ref(`${path}/${key}`);
-    const data = yield call([ref, ref.once], 'value');
+    const snapshot = yield call(getSnapshot, dbRef(`${path}/${key}`));
 
-    return data.val();
+    return snapshot.val();
 }
 
 /**
@@ -52,10 +110,9 @@ export function* get(path, key) {
  * const posts = yield call(getAll, 'posts');
  */
 export function* getAll(path) {
-    const ref = firebase.database().ref(path);
-    const data = yield call([ref, ref.once], 'value');
+    const snapshot = yield call(getSnapshot, dbRef(path));
 
-    return data.val();
+    return snapshot.val();
 }
 
 /**
@@ -78,13 +135,8 @@ export function* getAll(path) {
 export function* create(path, fn) {
     const key = yield call(newKey, path);
     const payload = yield call(fn, key);
-    const opts = newOpts('error');
-    const ref = firebase.database().ref();
-    const [ _, { error } ] = yield [
-        call([ref, ref.update], payload, opts.handler),
-        take(opts)
-    ];
-    return error;
+
+    yield call(updateRef, ref(getDatabase()), payload);
 }
 
 /**
@@ -102,13 +154,8 @@ export function* update(path, key, payload) {
     if (typeof payload === 'function') {
         payload = yield call(payload);
     }
-    const opts = newOpts('error');
-    const ref = firebase.database().ref(`${path}/${key}`);
-    const [ _, { error } ] = yield [
-        call([ref, ref.update], payload, opts.handler),
-        take(opts)
-    ];
-    return error;
+
+    yield call(updateRef, dbRef(`${path}/${key}`), payload);
 }
 
 /**
@@ -132,13 +179,8 @@ export function* updateAll(path, payload) {
     if (typeof payload === 'function') {
         payload = yield call(payload);
     }
-    const opts = newOpts('error');
-    const ref = firebase.database().ref(path);
-    const [ _, { error } ] = yield [
-        call([ref, ref.update], payload, opts.handler),
-        take(opts)
-    ];
-    return error;
+
+    yield call(updateRef, dbRef(path), payload);
 }
 
 /**
@@ -160,35 +202,13 @@ export function* updateAll(path, payload) {
 export function* push(path, fn, getKey = false) {
     const key = yield call(newKey, path);
     const payload = yield call(fn, key);
-    const opts = newOpts('error');
-    const ref = firebase.database().ref(path);
-    const [ _, { error } ] = yield [
-        call([ref, ref.push], payload, opts.handler),
-        take(opts)
-    ];
 
-    if(getKey && error === undefined) {
-      return key;
+    yield call(setRef, dbRef(`${path}/${key}`), payload);
+
+    if (getKey) {
+        return key;
     }
-
-    return error;
 }
-
-/**
- * Deletes a given child location using a unique key
- *
- * @param path
- * @param key
- * @example
- * import { push } from 'firebase-saga';
- *
- * yield call(push, 'posts', () => ({
- *             title: formData.title,
- *             body: formData.body,
- *             timestamp: formData.timestamp
- *       })
- *);
- */
 
 /**
  * Deletes a given child location using a unique key
@@ -202,22 +222,31 @@ export function* push(path, fn, getKey = false) {
  * yield call(remove, 'posts', '1234')
  */
 export function* remove(path, key) {
-    const opts = newOpts('error');
-    const ref = firebase.database().ref(`${path}/${key}`);
-    const [ _, { error } ] = yield [
-        call([ref, ref.remove], opts.handler),
-        take(opts)
-    ];
-    return error;
+    yield call(removeRef, dbRef(`${path}/${key}`));
 }
 
-function* runSync(ref, eventType, actionCreator) {
-    const opts = newOpts();
-    yield call([ref, ref.on], eventType, opts.handler);
+function* runSync(queryRef, eventType, actionCreator) {
+    const channel = eventChannel(emit => {
+        return LISTENERS[eventType](queryRef, snapshot => {
+            emit({ snapshot });
+        }, error => {
+            emit({ error });
+        });
+    });
 
-    while (true) {
-        const { data } = yield take(opts);
-        yield put(actionCreator({ key: data.key, value: data.val() }));
+    try {
+        while (true) {
+            const message = yield take(channel);
+
+            if (message.error) {
+                throw message.error;
+            }
+
+            const data = message.snapshot;
+            yield put(actionCreator({ key: data.key, value: data.val() }));
+        }
+    } finally {
+        channel.close();
     }
 }
 
@@ -226,7 +255,9 @@ function* runSync(ref, eventType, actionCreator) {
  *
  * @param path
  * @param mapEventToAction
- * @param limit
+ * @param limitOrQuery A number (limitToLast) or a query object:
+ *   orderByChild, orderByKey, orderByValue, equalTo, startAt, endAt,
+ *   limitToFirst, limitToLast. Range and limit filters need an orderBy*.
  * @example
  * import { sync, CHILD_ADDED, CHILD_REMOVED } from 'firebase-saga';
  *
@@ -237,16 +268,16 @@ function* runSync(ref, eventType, actionCreator) {
  *   });
  *}
  */
-export function* sync(path, mapEventToAction = {}, limit) {
-    const ref = typeof limit === 'number' ?
-        firebase.database().ref(path).limitToLast(limit)
-        : firebase.database().ref(path);
+export function* sync(path, mapEventToAction = {}, limitOrQuery) {
+    const base = dbRef(path);
+    const constraints = queryConstraints(limitOrQuery);
+    const target = constraints.length ? query(base, ...constraints) : base;
 
     for (let type of EVENT_TYPES) {
         const action = mapEventToAction[type];
 
         if (typeof action === 'function') {
-            yield fork(runSync, ref, type, action);
+            yield fork(runSync, target, type, action);
         }
     }
 }

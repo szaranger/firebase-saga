@@ -31,8 +31,10 @@ You can import a JSON file similar to following into **Firebase**.
 
 ### Running
 
+Copy `.env.example` to `.env` and fill in the Firebase web config, then:
+
 ```
 $ npm start
 ```
 
-Open a web browser and run the URL shown in the console.
+Vite prints the local URL. This example depends on the library in this repo (`file:../..`), not the copy published to npm.

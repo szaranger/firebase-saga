@@ -29,6 +29,8 @@ build/Release
 
 # Dependency directories
 node_modules
+.env
+dist
 jspm_packages
 
 # Optional npm cache directory

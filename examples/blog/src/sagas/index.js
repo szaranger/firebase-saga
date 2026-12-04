@@ -1,5 +1,4 @@
-import { takeEvery } from 'redux-saga';
-import { call, put, fork, select } from 'redux-saga/effects';
+import { all, call, put, fork, select, takeEvery } from 'redux-saga/effects';
 import * as actions from '../actions';
 import { getFormData, getId } from '../reducers';
 import { getAll, get, create, push, remove, update, sync, CHILD_ADDED, CHILD_REMOVED } from 'firebase-saga';
@@ -76,36 +75,36 @@ function* deletePost() {
 }
 
 function* watchFetchPosts() {
-    yield* takeEvery(actions.FETCH_POSTS, fetchPosts);
+    yield takeEvery(actions.FETCH_POSTS, fetchPosts);
 }
 
 function* watchSyncPosts() {
-    yield* takeEvery(actions.SYNC_POSTS, syncPosts);
+    yield takeEvery(actions.SYNC_POSTS, syncPosts);
 }
 
 function* watchFetchPost() {
-    yield* takeEvery(actions.FETCH_POST, fetchPost);
+    yield takeEvery(actions.FETCH_POST, fetchPost);
 }
 
 function* watchCreatePost() {
-    yield* takeEvery(actions.CREATE_POST, createPost);
+    yield takeEvery(actions.CREATE_POST, createPost);
 }
 
 function* watchUpdatePost() {
-    yield* takeEvery(actions.UPDATE_POST, updatePost);
+    yield takeEvery(actions.UPDATE_POST, updatePost);
 }
 
 function* watchDeletePost() {
-    yield* takeEvery(actions.DELETE_POST, deletePost);
+    yield takeEvery(actions.DELETE_POST, deletePost);
 }
 
 export default function* root() {
-    yield [
+    yield all([
         fork(watchFetchPosts),
         fork(watchFetchPost),
         fork(watchCreatePost),
         fork(watchUpdatePost),
         fork(watchDeletePost),
         fork(watchSyncPosts)
-    ]
+    ])
 }
