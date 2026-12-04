@@ -77,10 +77,11 @@
       background: #efe8df; padding: 2px 6px; border-radius: 4px; color: var(--ink);
     }
     .markdown-body pre {
-      background: var(--code-bg); color: var(--code-ink); padding: 22px 24px; border-radius: 10px;
+      background: #282c34; color: #abb2bf; padding: 22px 24px; border-radius: 10px;
       overflow-x: auto; margin: 0 0 20px; border: 1px solid #2f2c28; line-height: 1.75;
     }
     .markdown-body pre code { background: transparent; padding: 0; color: inherit; font-size: 13.5px; }
+    .markdown-body pre code.hljs { background: transparent; padding: 0; }
     .markdown-body table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14px; display: block; overflow-x: auto; }
     .markdown-body th, .markdown-body td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
     .markdown-body th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
@@ -138,7 +139,13 @@
     </footer>
   </div>
 
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/atom-one-dark.min.css">
   <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/javascript.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/xml.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/bash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/lib/languages/typescript.min.js"></script>
   <script>
     function slugify(text) {
       return text.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
@@ -166,6 +173,14 @@
         };
         marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
         target.innerHTML = marked.parse(md);
+
+        if (window.hljs) {
+          hljs.registerAliases('js', { languageName: 'javascript' });
+          hljs.registerAliases('html', { languageName: 'xml' });
+          target.querySelectorAll('pre code').forEach(function (block) {
+            hljs.highlightElement(block);
+          });
+        }
 
         const headings = target.querySelectorAll('h2, h3');
         headings.forEach(function (h) {
