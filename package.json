@@ -22,7 +22,10 @@
   "scripts": {
     "build": "tsc",
     "prepack": "tsc",
-    "test": "tsc && node --experimental-test-module-mocks --test test/helpers.test.mjs"
+    "test": "tsc && node --experimental-test-module-mocks --test test/helpers.test.mjs",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "repository": {
     "type": "git",
@@ -41,6 +44,8 @@
   "homepage": "https://github.com/szaranger/firebase-saga#readme",
   "devDependencies": {
     "firebase": "^13.4.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "redux-saga": "^1.6.0",
     "typescript": "^7.0.2"
   },

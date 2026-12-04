@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "warn"
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "ignorePatterns": ["dist", "node_modules", "coverage"],
+  "rules": {
+    "eslint/no-alert": "off",
+    "eslint/no-empty": "off"
+  }
+}
