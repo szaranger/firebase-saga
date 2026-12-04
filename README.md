@@ -162,10 +162,10 @@ ReactDOM.render(
 
 ## Example
 
-* [Classic Redux](https://github.com/szaranger/firebase-saga/tree/master/examples/blog) — `createStore`, `redux-saga` middleware, and `firebase-saga`
-* [Redux Toolkit](https://github.com/szaranger/firebase-saga/tree/master/examples/blog-redux-toolkit) — `configureStore` and the same sagas
-* [Zustand](https://github.com/szaranger/firebase-saga/tree/master/examples/blog-zustand) — `runSaga` with a Zustand `dispatch` and `getState`, still calling `firebase-saga`
-* [TanStack Query](https://github.com/szaranger/firebase-saga/tree/master/examples/blog-query) — Firebase Realtime Database SDK only, no sagas
+* [Classic Redux](https://github.com/szaranger/firebase-saga/tree/main/examples/blog) — `createStore`, `redux-saga` middleware, and `firebase-saga`
+* [Redux Toolkit](https://github.com/szaranger/firebase-saga/tree/main/examples/blog-redux-toolkit) — `configureStore` and the same sagas
+* [Zustand](https://github.com/szaranger/firebase-saga/tree/main/examples/blog-zustand) — `runSaga` with a Zustand `dispatch` and `getState`, still calling `firebase-saga`
+* [TanStack Query](https://github.com/szaranger/firebase-saga/tree/main/examples/blog-query) — Firebase Realtime Database SDK only, no sagas
 
 ## Documentation
 
