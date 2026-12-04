@@ -2,6 +2,7 @@
 ==================
 
 * Published the library as ESM from `src/index.js` with TypeScript types. The Babel 6 and Webpack 1 build is gone.
+* The library source is TypeScript. `tsc` emits `dist/index.js` and `dist/index.d.ts`.
 * `sync` accepts query constraints (`orderByChild`, `orderByKey`, `orderByValue`, `equalTo`, `startAt`, `endAt`, `limitToFirst`, `limitToLast`) and fails the saga when Firebase cancels the listener.
 * A number passed as the third argument to `sync` still means `limitToLast`.
 

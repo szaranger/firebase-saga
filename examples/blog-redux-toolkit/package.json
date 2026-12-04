@@ -1,0 +1,35 @@
+{
+  "name": "firebase-saga-example-blog-redux-toolkit",
+  "version": "1.0.0",
+  "description": "Blog demo using Redux Toolkit and firebase-saga",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "firebase",
+    "saga",
+    "redux-toolkit"
+  ],
+  "author": "Sean Amarasinghe",
+  "license": "ISC",
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.11.2",
+    "firebase": "^11.10.0",
+    "firebase-saga": "file:../..",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-redux": "^9.2.0",
+    "react-router": "^7.10.1",
+    "react-router-dom": "^7.10.1",
+    "redux-saga": "^1.3.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.0",
+    "vite": "^7.2.0"
+  }
+}

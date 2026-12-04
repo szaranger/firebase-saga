@@ -68,7 +68,7 @@ const {
     sync,
     update,
     updateAll
-} = await import('../src/index.js');
+} = await import('../dist/index.js');
 
 function reset() {
     writes.length = 0;

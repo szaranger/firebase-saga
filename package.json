@@ -3,17 +3,16 @@
   "version": "1.4.0",
   "description": "A library for connecting Redux saga middleware to Firebase.",
   "type": "module",
-  "main": "./src/index.js",
-  "types": "./index.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./index.d.ts",
-      "import": "./src/index.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     }
   },
   "files": [
-    "src",
-    "index.d.ts",
+    "dist",
     "README.md",
     "CHANGELOG.md"
   ],
@@ -21,7 +20,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --experimental-test-module-mocks --test test/helpers.test.mjs"
+    "build": "tsc",
+    "prepack": "tsc",
+    "test": "tsc && node --experimental-test-module-mocks --test test/helpers.test.mjs"
   },
   "repository": {
     "type": "git",
@@ -39,7 +40,9 @@
   },
   "homepage": "https://github.com/szaranger/firebase-saga#readme",
   "devDependencies": {
-    "redux-saga": "^1.6.0"
+    "firebase": "^13.4.0",
+    "redux-saga": "^1.6.0",
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "firebase": ">=9.0.0",
