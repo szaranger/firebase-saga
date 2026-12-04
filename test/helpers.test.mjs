@@ -22,7 +22,7 @@ function listen(type) {
 }
 
 mock.module('firebase/database', {
-    exports: {
+    namedExports: {
         getDatabase: () => ({ name: 'default' }),
         ref: (_db, path) => ({ path: path ?? null }),
         push: (target) => ({ key: `key-${++nextKey}`, path: target.path }),

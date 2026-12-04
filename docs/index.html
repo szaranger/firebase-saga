@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs · firebase-saga</title>
+  <meta name="description" content="Documentation for firebase-saga — redux-saga helpers for Firebase Realtime Database.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbf8f2; --ink: #1c1a17; --muted: #5f5a54; --line: #e4ddd2;
+      --paper: #fffdf9; --accent: #d45a2a; --code-bg: #1f1d1a; --code-ink: #f3eee7;
+      --max: 980px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink); background: var(--bg); line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0;
+      background: radial-gradient(ellipse 900px 500px at 85% -10%, #f3dccf 0%, transparent 70%),
+                  radial-gradient(ellipse 600px 400px at -5% 20%, #efe8d8 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    .nav {
+      padding: 28px 0; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; font-size: 14px; border-bottom: 1px solid var(--line);
+    }
+    .brand { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: 15px; color: var(--ink); text-decoration: none; }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+    .nav-links .gh {
+      display: inline-flex; align-items: center; gap: 7px; color: var(--ink);
+      padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,253,249,0.7);
+    }
+    .gh svg { width: 16px; height: 16px; fill: currentColor; }
+
+    .doc-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; padding: 40px 0 56px; align-items: start; }
+    .toc { position: sticky; top: 24px; font-size: 14px; }
+    .toc-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
+    }
+    .toc ul { list-style: none; margin: 0; padding: 0; }
+    .toc li { margin: 6px 0; }
+    .toc a { color: var(--muted); text-decoration: none; display: block; padding: 3px 0; }
+    .toc a:hover { color: var(--ink); }
+    .toc .depth-3 { padding-left: 14px; font-size: 13px; }
+
+    .content { min-width: 0; background: rgba(255,253,249,0.55); border: 1px solid var(--line); border-radius: 12px; padding: 36px 40px; }
+    .content .loading { color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 14px; }
+    .markdown-body > *:first-child { margin-top: 0; }
+    .markdown-body h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-size: clamp(34px, 5vw, 52px);
+      font-weight: 400; line-height: 1.1; margin: 0 0 10px; letter-spacing: -0.02em;
+    }
+    .markdown-body h2 {
+      font-family: "Instrument Serif", Georgia, serif; font-size: 30px; font-weight: 400;
+      margin: 42px 0 12px; padding-top: 18px; border-top: 1px solid var(--line); letter-spacing: -0.01em;
+    }
+    .markdown-body h3 { font-size: 17px; font-weight: 600; margin: 28px 0 10px; }
+    .markdown-body p { margin: 0 0 16px; color: #3a3733; }
+    .markdown-body ul, .markdown-body ol { margin: 0 0 16px; padding-left: 22px; color: #3a3733; }
+    .markdown-body li { margin: 6px 0; }
+    .markdown-body code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.88em;
+      background: #efe8df; padding: 2px 6px; border-radius: 4px; color: var(--ink);
+    }
+    .markdown-body pre {
+      background: var(--code-bg); color: var(--code-ink); padding: 22px 24px; border-radius: 10px;
+      overflow-x: auto; margin: 0 0 20px; border: 1px solid #2f2c28; line-height: 1.75;
+    }
+    .markdown-body pre code { background: transparent; padding: 0; color: inherit; font-size: 13.5px; }
+    .markdown-body table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 14px; display: block; overflow-x: auto; }
+    .markdown-body th, .markdown-body td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .markdown-body th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .markdown-body td code { font-size: 12.5px; white-space: nowrap; }
+    .markdown-body blockquote { margin: 0 0 16px; padding: 2px 0 2px 18px; border-left: 3px solid #dccfc0; color: var(--muted); }
+    .markdown-body hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+    .markdown-body img { max-width: 100%; }
+
+    footer {
+      padding: 28px 0 44px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      font-size: 14px; color: var(--muted);
+    }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); }
+    @media (max-width: 860px) {
+      .doc-layout { grid-template-columns: 1fr; gap: 20px; }
+      .toc { position: static; border-bottom: 1px solid var(--line); padding-bottom: 18px; }
+      .content { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand" href="../">firebase<span>-</span>saga</a>
+      <div class="nav-links">
+        <a class="active" href="./">Docs</a>
+        <a href="https://www.npmjs.com/package/firebase-saga">npm</a>
+        <a class="gh" href="https://github.com/szaranger/firebase-saga">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+
+    <div class="doc-layout">
+      <aside class="toc">
+        <p class="toc-label">On this page</p>
+        <ul id="toc-list"></ul>
+      </aside>
+      <main class="content">
+        <article id="doc" class="markdown-body"><p class="loading">Loading documentation…</p></article>
+      </main>
+    </div>
+
+    <footer>
+      <span>MIT &copy; Sean Amarasinghe</span>
+      <div class="foot-links">
+        <a href="https://github.com/szaranger/firebase-saga">GitHub</a>
+        <a href="https://www.npmjs.com/package/firebase-saga">npm</a>
+        <a href="https://github.com/szaranger/firebase-saga/blob/main/CHANGELOG.md">Changelog</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <script>
+    function slugify(text) {
+      return text.toLowerCase().trim().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+    }
+    async function loadDocs() {
+      const target = document.getElementById('doc');
+      const toc = document.getElementById('toc-list');
+      try {
+        const res = await fetch('../README.md');
+        if (!res.ok) throw new Error('Could not load README.md');
+        const md = await res.text();
+        const renderer = new marked.Renderer();
+        renderer.heading = function ({ tokens, depth }) {
+          const text = this.parser.parseInline(tokens);
+          const id = slugify(text.replace(/<[^>]*>/g, ''));
+          return '<h' + depth + ' id="' + id + '">' + text + '</h' + depth + '>\n';
+        };
+        renderer.link = function ({ href, title, tokens }) {
+          const text = this.parser.parseInline(tokens);
+          let url = href || '';
+          if (url === 'CHANGELOG.md') url = 'https://github.com/szaranger/firebase-saga/blob/main/CHANGELOG.md';
+          const ext = url.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
+          const t = title ? ' title="' + title + '"' : '';
+          return '<a href="' + url + '"' + t + ext + '>' + text + '</a>';
+        };
+        marked.setOptions({ gfm: true, breaks: false, renderer: renderer });
+        target.innerHTML = marked.parse(md);
+
+        const headings = target.querySelectorAll('h2, h3');
+        headings.forEach(function (h) {
+          if (!h.id) return;
+          const li = document.createElement('li');
+          if (h.tagName === 'H3') li.className = 'depth-3';
+          const a = document.createElement('a');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          toc.appendChild(li);
+        });
+      } catch (err) {
+        target.innerHTML = '<p class="loading">Failed to load documentation. <a href="https://github.com/szaranger/firebase-saga#readme">View on GitHub</a>.</p>';
+      }
+    }
+    loadDocs();
+  </script>
+</body>
+</html>
