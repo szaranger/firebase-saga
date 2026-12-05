@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redux Toolkit · firebase-saga</title>
+  <meta name="description" content="configureStore plus saga middleware, with the same firebase-saga generators.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fbf8f2; --ink: #1c1a17; --muted: #5f5a54; --line: #e4ddd2;
+      --paper: #fffdf9; --accent: #d45a2a; --accent-soft: #f6e6de;
+      --code-bg: #1f1d1a; --code-ink: #f3eee7; --radius: 10px; --max: 980px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink); background: var(--bg); line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(ellipse 900px 500px at 85% -10%, #f3dccf 0%, transparent 70%),
+        radial-gradient(ellipse 600px 400px at -5% 20%, #efe8d8 0%, transparent 70%);
+    }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    .nav { padding: 28px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
+    .brand { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; font-size: 15px; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+    .brand span { color: var(--accent); }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark img { width: 22px; height: 22px; display: block; }
+    .nav-links { display: flex; gap: 22px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links .gh {
+      display: inline-flex; align-items: center; gap: 7px; color: var(--ink);
+      padding: 7px 14px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,253,249,0.7);
+    }
+    .nav-links .gh:hover { border-color: #c9bfb0; }
+    .gh svg { width: 16px; height: 16px; fill: currentColor; }
+    .page-head { padding: 36px 0 8px; max-width: 720px; }
+    .eyebrow {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; color: var(--accent);
+      letter-spacing: 0.04em; margin: 0 0 14px; display: flex; align-items: center; gap: 12px;
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+    h1 {
+      font-family: "Instrument Serif", Georgia, serif; font-size: clamp(40px, 6vw, 64px);
+      line-height: 1.05; font-weight: 400; letter-spacing: -0.02em; margin: 0 0 16px;
+    }
+    .lede { font-size: 18px; color: var(--muted); margin: 0 0 16px; line-height: 1.7; }
+    .lede code, .note code, .steps code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.88em;
+      background: #efe8df; padding: 2px 7px; border-radius: 4px; color: var(--ink);
+    }
+    .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border-radius: 7px;
+      font-size: 15px; font-weight: 500; text-decoration: none; border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--ink); color: #fbf8f2; }
+    .btn-primary:hover { box-shadow: 0 4px 14px rgba(28,26,23,0.15); }
+    .pill {
+      display: inline-block; font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px; letter-spacing: 0.03em; padding: 4px 8px; border-radius: 4px;
+      background: #f2ebe2; color: #6a6259;
+    }
+    .pill.accent { background: var(--accent-soft); color: #a54520; }
+    section { padding: 28px 0; }
+    .section-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px;
+      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px;
+    }
+    h2 {
+      font-family: "Instrument Serif", Georgia, serif; font-size: clamp(28px, 4vw, 40px);
+      font-weight: 400; margin: 0 0 12px; letter-spacing: -0.01em;
+    }
+    .note { color: var(--muted); margin: 0 0 18px; max-width: 680px; }
+    .snippet { margin: 0 0 22px; }
+    .snippet-label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: #8a847d; margin: 0 0 8px; }
+    pre {
+      background: var(--code-bg); color: var(--code-ink); padding: 22px 24px; border-radius: var(--radius);
+      overflow-x: auto; font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 13.5px; line-height: 1.75; margin: 0; border: 1px solid #2f2c28;
+    }
+    code { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .kw { color: #f0b48a; }
+    .fn { color: #b9d7f5; }
+    .str { color: #c9e3a0; }
+    .steps { margin: 0 0 16px; padding: 0; list-style: none; max-width: 680px; counter-reset: step; }
+    .steps li {
+      display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: baseline;
+      padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px;
+    }
+    .steps li:last-child { border-bottom: 1px solid var(--line); }
+    .steps li::before {
+      counter-increment: step; content: counter(step);
+      font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 12px; color: var(--accent);
+    }
+    .stack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 8px; }
+    .stack-card {
+      background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 18px; text-decoration: none; color: inherit; display: block;
+    }
+    .stack-card:hover { border-color: #c9bfb0; }
+    .stack-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .stack-head img, .stack-head svg { width: 22px; height: 22px; display: block; }
+    .stack-head h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .stack-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.6; }
+    footer {
+      padding: 36px 0 48px; margin-top: 12px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      font-size: 14px; color: var(--muted);
+    }
+    .foot-links { display: flex; gap: 18px; }
+    .foot-links a { color: var(--muted); text-decoration: none; }
+    .foot-links a:hover { color: var(--ink); }
+    @media (max-width: 720px) {
+      .nav-links .hide-sm { display: none; }
+      .page-head { padding-top: 16px; }
+      pre { padding: 18px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a class="brand brand-mark" href="../../"><img src="https://cdn.simpleicons.org/firebase/DD2C00" alt="" width="22" height="22"><span>firebase<span style="color:var(--accent)">-</span>saga</span></a>
+      <div class="nav-links">
+        <a class="hide-sm" href="../../#stacks">Stacks</a>
+        <a class="hide-sm" href="../../docs/">Docs</a>
+        <a class="hide-sm" href="https://www.npmjs.com/package/firebase-saga">npm</a>
+        <a class="gh" href="https://github.com/szaranger/firebase-saga">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub
+        </a>
+      </div>
+    </nav>
+
+    <header class="page-head">
+      <p class="eyebrow">Example</p>
+      <h1>Redux Toolkit</h1>
+      <p class="lede"><code>configureStore</code> + saga middleware, with the same <code>firebase-saga</code> generators.</p>
+      <span class="pill accent">uses firebase-saga</span>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/szaranger/firebase-saga/tree/main/examples/blog-redux-toolkit" target="_blank" rel="noopener">View the example</a>
+      </div>
+    </header>
+
+    <section>
+      <p class="section-label">How it's wired</p>
+      <h2>Saga middleware on configureStore.</h2>
+      <p class="note">Thunks stay off. The generators are the same <code>firebase-saga</code> helpers as the classic example, and Redux DevTools replace <code>redux-logger</code>.</p>
+      <div class="snippet">
+        <p class="snippet-label">examples/blog-redux-toolkit/src/main.jsx</p>
+        <pre><span class="kw">import</span> { configureStore } <span class="kw">from</span> <span class="str">'@reduxjs/toolkit'</span>;
+<span class="kw">import</span> createSagaMiddleware <span class="kw">from</span> <span class="str">'redux-saga'</span>;
+<span class="kw">import</span> postsReducer <span class="kw">from</span> <span class="str">'./reducers'</span>;
+<span class="kw">import</span> rootSaga <span class="kw">from</span> <span class="str">'./sagas'</span>;
+
+<span class="kw">const</span> sagaMiddleware = <span class="fn">createSagaMiddleware</span>();
+
+<span class="kw">const</span> store = <span class="fn">configureStore</span>({
+  reducer: { posts: postsReducer },
+  middleware: (getDefaultMiddleware) =&gt;
+    <span class="fn">getDefaultMiddleware</span>({ thunk: <span class="kw">false</span> }).<span class="fn">concat</span>(sagaMiddleware)
+});
+
+sagaMiddleware.<span class="fn">run</span>(rootSaga);</pre>
+      </div>
+    </section>
+
+    <section>
+      <p class="section-label">Getting started</p>
+      <h2>Run the example.</h2>
+      <ol class="steps">
+        <li><code>cd examples/blog-redux-toolkit</code></li>
+        <li><code>npm install</code></li>
+        <li>Copy <code>.env.example</code> to <code>.env</code> and fill in the Firebase web config.</li>
+        <li><code>npm start</code></li>
+      </ol>
+      <p class="note">This example depends on the library in this repo (<code>file:../..</code>), not the copy published to npm. Import posts at the <code>posts</code> path. Each child is <code>{ title, body, timestamp }</code>.</p>
+    </section>
+
+    <section>
+      <p class="section-label">Also on this site</p>
+      <h2>Other stacks.</h2>
+      <div class="stack-grid">
+        <a class="stack-card" href="../redux/">
+          <div class="stack-head">
+            <img src="https://cdn.simpleicons.org/redux/764ABC" alt="" width="22" height="22">
+            <h3>Classic Redux</h3>
+          </div>
+          <p><code>createStore</code> + <code>redux-saga</code> middleware. The original integration style.</p>
+        </a>
+        <a class="stack-card" href="../zustand/">
+          <div class="stack-head">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#443E38"/><path d="M7.5 9.2h6.2l-4.2 5.6h4.8" stroke="#F5F0E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>Zustand</h3>
+          </div>
+          <p>Run sagas with <code>runSaga</code> backed by a Zustand <code>dispatch</code> and <code>getState</code>.</p>
+        </a>
+        <a class="stack-card" href="../query/">
+          <div class="stack-head">
+            <img src="https://cdn.simpleicons.org/reactquery/FF4154" alt="" width="22" height="22">
+            <h3>TanStack Query</h3>
+          </div>
+          <p>Same app using the Firebase SDK directly with <code>useQuery</code>/<code>useMutation</code>. No sagas.</p>
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <span>MIT &copy; Sean Amarasinghe</span>
+      <div class="foot-links">
+        <a href="https://github.com/szaranger/firebase-saga">GitHub</a>
+        <a href="https://www.npmjs.com/package/firebase-saga">npm</a>
+        <a href="https://github.com/szaranger/firebase-saga/blob/main/CHANGELOG.md">Changelog</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

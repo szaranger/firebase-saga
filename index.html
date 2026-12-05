@@ -78,7 +78,17 @@
     .gh svg { width: 16px; height: 16px; fill: currentColor; }
 
     /* hero */
-    .hero { padding: 52px 0 40px; max-width: 760px; }
+    .hero { padding: 12px 0 40px; }
+    .hero-copy { max-width: 760px; }
+    .hero-figure { margin: 0 0 36px; }
+    .hero-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid #1a3338;
+      box-shadow: 0 16px 40px rgba(28, 26, 23, 0.12);
+    }
     .eyebrow {
       font-family: "IBM Plex Mono", ui-monospace, monospace;
       font-size: 13px;
@@ -326,6 +336,10 @@
     </nav>
 
     <header class="hero">
+      <figure class="hero-figure">
+        <img src="assets/hero.jpg" width="1024" height="571" alt="firebase-saga: seamless async flows for Firebase, linked with Redux-Saga, Redux, Zustand, and TanStack Query.">
+      </figure>
+      <div class="hero-copy">
       <p class="eyebrow">redux-saga + Firebase Realtime Database</p>
       <h1>Firebase effects, <em>the saga way.</em></h1>
       <p class="lede">
@@ -343,30 +357,33 @@
       </div>
       <div class="logo-strip" aria-label="Built for">
         <span class="logo-strip-label">Works with</span>
-        <a class="logo-chip" href="https://firebase.google.com/" target="_blank" rel="noopener">
-          <img src="https://cdn.simpleicons.org/firebase/DD2C00" alt="" width="26" height="26" loading="lazy">
-          <span>Firebase</span>
-        </a>
-        <span class="logo-dot" aria-hidden="true">·</span>
-        <a class="logo-chip" href="https://redux-saga.js.org/" target="_blank" rel="noopener">
-          <img src="https://cdn.simpleicons.org/reduxsaga/999999" alt="" width="26" height="26" loading="lazy">
-          <span>Redux-Saga</span>
-        </a>
-        <span class="logo-dot" aria-hidden="true">·</span>
-        <a class="logo-chip" href="https://redux-toolkit.js.org/" target="_blank" rel="noopener">
-          <img src="https://cdn.simpleicons.org/redux/764ABC" alt="" width="26" height="26" loading="lazy">
-          <span>Redux</span>
-        </a>
-        <span class="logo-dot" aria-hidden="true">·</span>
-        <a class="logo-chip" href="https://zustand.docs.pmnd.rs/" target="_blank" rel="noopener">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="10" fill="#443E38"/><path d="M7.5 9.2h6.2l-4.2 5.6h4.8" stroke="#F5F0E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>Zustand</span>
-        </a>
-        <span class="logo-dot" aria-hidden="true">·</span>
-        <a class="logo-chip" href="https://tanstack.com/query" target="_blank" rel="noopener">
-          <img src="https://cdn.simpleicons.org/reactquery/FF4154" alt="" width="26" height="26" loading="lazy">
-          <span>TanStack Query</span>
-        </a>
+        <div class="logo-strip-items">
+          <a class="logo-chip" href="https://firebase.google.com/" target="_blank" rel="noopener">
+            <img src="https://cdn.simpleicons.org/firebase/DD2C00" alt="" width="26" height="26" loading="lazy">
+            <span>Firebase</span>
+          </a>
+          <span class="logo-dot" aria-hidden="true">·</span>
+          <a class="logo-chip" href="https://redux-saga.js.org/" target="_blank" rel="noopener">
+            <img src="https://cdn.simpleicons.org/reduxsaga/999999" alt="" width="26" height="26" loading="lazy">
+            <span>Redux-Saga</span>
+          </a>
+          <span class="logo-dot" aria-hidden="true">·</span>
+          <a class="logo-chip" href="https://redux-toolkit.js.org/" target="_blank" rel="noopener">
+            <img src="https://cdn.simpleicons.org/redux/764ABC" alt="" width="26" height="26" loading="lazy">
+            <span>Redux</span>
+          </a>
+          <span class="logo-dot" aria-hidden="true">·</span>
+          <a class="logo-chip" href="https://zustand.docs.pmnd.rs/" target="_blank" rel="noopener">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="10" fill="#443E38"/><path d="M7.5 9.2h6.2l-4.2 5.6h4.8" stroke="#F5F0E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Zustand</span>
+          </a>
+          <span class="logo-dot" aria-hidden="true">·</span>
+          <a class="logo-chip" href="https://tanstack.com/query" target="_blank" rel="noopener">
+            <img src="https://cdn.simpleicons.org/reactquery/FF4154" alt="" width="26" height="26" loading="lazy">
+            <span>TanStack Query</span>
+          </a>
+        </div>
+      </div>
       </div>
     </header>
 
@@ -390,7 +407,7 @@
       <h2>Redux, Zustand, and beyond.</h2>
       <p class="section-note"><code>firebase-saga</code> helpers are plain redux-saga generators, so they work anywhere you run sagas. The TanStack Query example shows the same app using the Firebase SDK directly.</p>
       <div class="stack-grid">
-        <a class="stack-card" href="https://github.com/szaranger/firebase-saga/tree/main/examples/blog-redux-toolkit">
+        <a class="stack-card" href="stacks/redux-toolkit/">
           <div class="stack-head">
             <img src="https://cdn.simpleicons.org/redux/764ABC" alt="" width="22" height="22" loading="lazy">
             <h3>Redux Toolkit</h3>
@@ -398,7 +415,7 @@
           <p><code>configureStore</code> + saga middleware, with the same <code>firebase-saga</code> generators.</p>
           <span class="pill accent">uses firebase-saga</span>
         </a>
-        <a class="stack-card" href="https://github.com/szaranger/firebase-saga/tree/main/examples/blog">
+        <a class="stack-card" href="stacks/redux/">
           <div class="stack-head">
             <img src="https://cdn.simpleicons.org/redux/764ABC" alt="" width="22" height="22" loading="lazy">
             <h3>Classic Redux</h3>
@@ -406,7 +423,7 @@
           <p><code>createStore</code> + <code>redux-saga</code> middleware. The original integration style.</p>
           <span class="pill">uses firebase-saga</span>
         </a>
-        <a class="stack-card" href="https://github.com/szaranger/firebase-saga/tree/main/examples/blog-zustand">
+        <a class="stack-card" href="stacks/zustand/">
           <div class="stack-head">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="10" fill="#443E38"/><path d="M7.5 9.2h6.2l-4.2 5.6h4.8" stroke="#F5F0E8" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <h3>Zustand</h3>
@@ -414,7 +431,7 @@
           <p>Run sagas with <code>runSaga</code> backed by a Zustand <code>dispatch</code> and <code>getState</code>.</p>
           <span class="pill accent">uses firebase-saga</span>
         </a>
-        <a class="stack-card" href="https://github.com/szaranger/firebase-saga/tree/main/examples/blog-query">
+        <a class="stack-card" href="stacks/query/">
           <div class="stack-head">
             <img src="https://cdn.simpleicons.org/reactquery/FF4154" alt="" width="22" height="22" loading="lazy">
             <h3>TanStack Query</h3>

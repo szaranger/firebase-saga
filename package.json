@@ -25,7 +25,8 @@
     "test": "tsc && node --experimental-test-module-mocks --test test/helpers.test.mjs",
     "lint": "oxlint",
     "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check"
+    "fmt:check": "oxfmt --check",
+    "start": "npx serve ."
   },
   "repository": {
     "type": "git",
